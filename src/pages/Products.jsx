@@ -26,8 +26,9 @@ export default function Products() {
     fetch('http://localhost:5000/api/products')
       .then(res => res.json())
       .then(data => {
-        setProducts(data);
-        const uniqueCategories = ['All', ...new Set(data.map(p => p.category))];
+        const productsData = data.products || [];
+        setProducts(productsData);
+        const uniqueCategories = ['All', ...new Set(productsData.map(p => p.category))];
         setCategories(uniqueCategories);
       })
       .catch(err => console.error("Error fetching products:", err));

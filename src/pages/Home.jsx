@@ -8,7 +8,7 @@ export default function Home() {
   useEffect(() => {
     fetch('http://localhost:5000/api/products')
       .then(res => res.json())
-      .then(data => setProducts(data))
+      .then(data => setProducts(data.products || []))
       .catch(err => console.error("Error fetching products:", err));
   }, []);
 

@@ -180,6 +180,57 @@ app.get('/api/categories', (req, res) => {
   res.json({ success: true, categories });
 });
 
+app.post('/api/products', (req, res) => {
+  const newProduct = {
+    id: products.length ? Math.max(...products.map(p => p.id)) + 1 : 1,
+    name: req.body.name,
+    slug: req.body.slug,
+    category: req.body.category,
+    description: req.body.description,
+    image: req.body.image,
+    price: Number(req.body.price) || 0,
+    originalPrice: Number(req.body.originalPrice) || 0,
+    weight: req.body.weight,
+    rating: Number(req.body.rating) || 0,
+    reviews: Number(req.body.reviews) || 0,
+    inStock: req.body.inStock === false ? false : true,
+    discount: Number(req.body.discount) || 0,
+    badge: req.body.badge || null,
+  };
+  products.push(newProduct);
+  res.status(201).json({ success: true, product: newProduct });
+});
+
+app.put('/api/products/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const product = products.find(p => p.id === id);
+  if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
+  Object.assign(product, {
+    name: req.body.name,
+    slug: req.body.slug,
+    category: req.body.category,
+    description: req.body.description,
+    image: req.body.image,
+    price: Number(req.body.price) || product.price,
+    originalPrice: Number(req.body.originalPrice) || product.originalPrice,
+    weight: req.body.weight,
+    rating: Number(req.body.rating) || product.rating,
+    reviews: Number(req.body.reviews) || product.reviews,
+    inStock: req.body.inStock === false ? false : true,
+    discount: Number(req.body.discount) || product.discount,
+    badge: req.body.badge || product.badge,
+  });
+  res.json({ success: true, product });
+});
+
+app.delete('/api/products/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const index = products.findIndex(p => p.id === id);
+  if (index === -1) return res.status(404).json({ success: false, message: 'Product not found' });
+  products.splice(index, 1);
+  res.json({ success: true, message: 'Product deleted' });
+});
+
 // ─── Cart API ────────────────────────────────────────────────────────────────
 
 app.get('/api/cart', (req, res) => {
@@ -219,7 +270,7 @@ app.delete('/api/cart/:id', (req, res) => {
 
 // ─── Auth API ────────────────────────────────────────────────────────────────
 
-app.post('/api/signup',
+const signupHandler = [
   body('name').notEmpty().trim(),
   body('email').isEmail().normalizeEmail(),
   body('password').isLength({ min: 6 }),
@@ -236,15 +287,21 @@ app.post('/api/signup',
     const { password: _, ...safeUser } = user;
     res.status(201).json({ success: true, user: safeUser, message: 'Account created successfully!' });
   }
-);
+];
 
-app.post('/api/signin', (req, res) => {
+app.post('/api/signup', signupHandler);
+app.post('/api/users/signup', signupHandler);
+
+const signinHandler = (req, res) => {
   const { email, password } = req.body;
   const user = users.find(u => u.email === email && u.password === password);
   if (!user) return res.status(401).json({ success: false, message: 'Invalid credentials' });
   const { password: _, ...safeUser } = user;
   res.json({ success: true, user: safeUser });
-});
+};
+
+app.post('/api/signin', signinHandler);
+app.post('/api/users/signin', signinHandler);
 
 // ─── Orders API ──────────────────────────────────────────────────────────────
 

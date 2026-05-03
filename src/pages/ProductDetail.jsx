@@ -14,14 +14,14 @@ export default function ProductDetail() {
   useEffect(() => {
     fetch(`http://localhost:5000/api/products/${slug}`)
       .then(res => res.json())
-      .then(data => setProduct(data))
+      .then(data => setProduct(data.product || null))
       .catch(err => console.error(err));
       
     fetch('http://localhost:5000/api/products')
       .then(res => res.json())
       .then(data => {
         // filter related products once product is loaded
-        setRelated(data);
+        setRelated(data.products || []);
       })
       .catch(err => console.error(err));
   }, [slug]);
