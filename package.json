@@ -9,8 +9,8 @@
     "react-scripts": "5.0.1"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build"
+     "start": "node backend/server.js",
+    "build": "cd backend && npm install"
   },
   "browserslist": {
     "production": [">0.2%", "not dead", "not op_mini all"],
