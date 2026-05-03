@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path'); // ✅ Added
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 const productRoutes = require('./routes/productRoutes');
@@ -22,7 +23,6 @@ const startServer = async () => {
   try {
     let mongoUri = process.env.MONGO_URI;
 
-    // Use in-memory MongoDB if no URI is provided, to ensure it always runs out-of-the-box
     if (!mongoUri) {
       const mongoServer = await MongoMemoryServer.create();
       mongoUri = mongoServer.getUri();
@@ -43,8 +43,11 @@ const startServer = async () => {
     app.use('/api/products', productRoutes);
     app.use('/api/users', userRoutes);
 
-    app.get('/', (req, res) => {
-      res.send('Nature & Purity API is running...');
+    // ✅ Serve React frontend
+    app.use(express.static(path.join(__dirname, '../build')));
+
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(__dirname, '../build', 'index.html'));
     });
 
     const PORT = process.env.PORT || 5000;
