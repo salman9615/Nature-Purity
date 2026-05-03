@@ -2,7 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const path = require('path'); // ✅ Added
+const path = require('path');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 const productRoutes = require('./routes/productRoutes');
@@ -46,7 +46,7 @@ const startServer = async () => {
     // ✅ Serve React frontend
     app.use(express.static(path.join(__dirname, '../build')));
 
-    app.get('*', (req, res) => {
+    app.get('/{*path}', (req, res) => { // ✅ Fixed for Node 24
       res.sendFile(path.join(__dirname, '../build', 'index.html'));
     });
 
